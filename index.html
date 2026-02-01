@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Payment Calculator</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;line-height:1.6;color:#000;background:#06396c;padding:20px;max-width:1000px;margin:auto}
+        header{text-align:center;margin-bottom:25px}
+        h1{color:#666; font-size:2.2rem;margin-bottom:10px}
+        .subtitle{color:#7f8c8d;font-size:1rem;max-width:700px;margin:auto}
+        .container{display:grid;grid-template-columns:1fr;gap:20px}
+        @media(min-width:768px){.container{grid-template-columns:1fr 1fr}}
+        .form-section{background:rgba(255,255,255,.568);border-radius:12px;padding:25px;box-shadow:0 5px 15px rgba(0,0,0,.08)}
+        .form-group{margin-bottom:15px}
+        label{display:block;margin-bottom:8px;font-weight:600;color:#2c3e50}
+        input,select{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:1rem;transition:border-color .3s}
+        input:focus,select:focus{outline:none;border-color:#3498db;box-shadow:0 0 0 2px rgba(52,152,219,.2)}
+        button{background:#3498db;color:#fff;border:none;padding:12px 20px;font-size:1rem;border-radius:8px;cursor:pointer;width:100%;font-weight:600;transition:background .3s}
+        button:hover{background:#2980b9}
+        button:active{background:#2573a7}
+        .payment-list{background:#d5d6e2;border-radius:12px;padding:25px;box-shadow:0 5px 15px rgba(0,0,0,.08);margin-top:10px}
+        .payment-list h2{color:#303f4e;margin-bottom:15px;display:flex;align-items:center;gap:10px}
+        .payment-list ul{list-style:none}
+        .payment-list li{padding:12px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+        .payment-list li:last-child{border-bottom:none}
+        .payment-details{flex:1}
+        .payment-amount{font-weight:600;color:#096c20;font-size:1.1rem}
+        .payment-frequency{color:#7f8c8d;font-size:.9rem}
+        .actions{display:flex;gap:10px;margin-top:10px}
+        .calculate-btn{background:#0011ffbe;color:#fff;padding:8px 15px;border-radius:6px;font-weight:600;transition:background .3s}
+        .calculate-btn:hover{background:#0717ff94}
+        .result-section{background:#fff;border-radius:12px;padding:25px;box-shadow:0 5px 15px rgba(0,0,0,.08);margin-top:10px}
+        .result-header{display:flex;align-items:center;gap:10px;margin-bottom:15px}
+        .result-title{color:#2c3e50;font-size:1.4rem}
+        .result-value{font-size:2.2rem;font-weight:700;color:#096c20;text-align:center}
+        .result-description{color:#7f8c8d;text-align:center;font-size:.95rem;margin-top:5px}
+        .period-options{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
+        .period-option{padding:8px 15px;border-radius:20px;background:#f8f9fa;cursor:pointer;font-size:.95rem;transition:all .2s}
+        .period-option.active{background:#3498db;color:#fff}
+        .period-option:hover:not(.active){background:#e9f7fe95}
+        .footer{text-align:center;margin-top:20px;color:#7f8c8d;font-size:.9rem}
+        .highlight{background:linear-gradient(120deg,#57adeb,#57adeb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:600}
+        .total-label{font-weight:700;color:#2c3e50;margin-top:5px}
+        @media(max-width:768px){.container{grid-template-columns:1fr};.result-value{font-size:1.8rem};.period-options{justify-content:center}}
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Payment Calculator</h1>
+        <p class="subtitle">Track and calculate payments across different frequencies with this simple, responsive calculator</p>
+    </header>
+
+    <div class="container">
+        <div class="form-section">
+            <h2><span>•</span> Add New Payment</h2>
+            <form id="payment-form">
+                <div class="form-group">
+                    <label for="payment-name">Payment Name</label>
+                    <input type="text" id="payment-name" placeholder="e.g., Payment Title" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="payment-amount">Payment Amount</label>
+                    <input type="number" id="payment-amount" placeholder="e.g., 1500" step="0.01" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="payment-frequency">Payment Frequency</label>
+                    <select id="payment-frequency" required>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="yearly">Yearly</option>
+                        <option value="5year">Every 5 Years</option>
+                        <option value="10year">Every 10 Years</option>
+                    </select>
+                </div>
+
+                <button type="button" id="add-payment-btn">Add Payment</button>
+            </form>
+        </div>
+
+        <div class="form-section">
+            <div class="payment-list">
+                <h2><span>•</span> Your Payments</h2>
+                <ul id="payments-list"></ul>
+            </div>
+
+            <div class="result-section">
+                <div class="result-header">
+                    <div class="result-title">Total Payment</div>
+                    <div class="result-value" id="total-value">$0.00</div>
+                </div>
+
+                <div class="result-description">
+                    Your current total payments across all frequencies
+                </div>
+
+                <div class="period-options">
+                    <div class="period-option active" data-period="weekly">Weekly</div>
+                    <div class="period-option" data-period="monthly">Monthly</div>
+                    <div class="period-option" data-period="yearly">Yearly</div>
+                    <div class="period-option" data-period="5year">Every 5 Years</div>
+                    <div class="period-option" data-period="10year">Every 10 Years</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Payment Calculator © 2023 | Simple tool for tracking recurring payments</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const addPaymentBtn = document.getElementById('add-payment-btn');
+            const paymentName = document.getElementById('payment-name');
+            const paymentAmount = document.getElementById('payment-amount');
+            const paymentFrequency = document.getElementById('payment-frequency');
+            const paymentsList = document.getElementById('payments-list');
+            const totalValue = document.getElementById('total-value');
+
+            let payments = [];
+
+            // ------- Helpers ---------------------------------------------------
+            function getFrequencyLabel(freq) {
+                const map = { weekly:'Weekly', monthly:'Monthly', yearly:'Yearly', '5year':'Every 5 Years', '10year':'Every 10 Years' };
+                return map[freq] || freq;
+            }
+            function getAnnualMultiplier(freq) {
+                const map = { weekly:52, monthly:12, yearly:1, '5year':0.2, '10year':0.1 };
+                return map[freq] ?? 1;
+            }
+            function convertToPeriod(annual, period) {
+                const map = { weekly:annual/52, monthly:annual/12, yearly:annual, '5year':annual*5, '10year':annual*10 };
+                return map[period] ?? annual;
+            }
+            function formatCurrency(num) {
+                return new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', minimumFractionDigits:2, maximumFractionDigits:2 }).format(num);
+            }
+
+            // ------- Core --------------------------------------------------------
+            function updateIndices() {
+                document.querySelectorAll('.payment-item').forEach((el, i) => el.dataset.index = i);
+            }
+            function updateTotal() {
+                const active = document.querySelector('.period-option.active');
+                const period = active ? active.dataset.period : 'yearly';
+
+                const annualTotal = payments.reduce((sum, p) => sum + p.amount * getAnnualMultiplier(p.freq), 0);
+                const periodTotal = convertToPeriod(annualTotal, period);
+                totalValue.textContent = formatCurrency(periodTotal);
+            }
+
+            // ------- Add payment -------------------------------------------------
+            addPaymentBtn.addEventListener('click', function() {
+                const name = paymentName.value.trim();
+                const amount = parseFloat(paymentAmount.value);
+                const freq = paymentFrequency.value;
+
+                if (!name || isNaN(amount) || amount <= 0) {
+                    alert('Please provide a valid name and amount.');
+                    return;
+                }
+
+                const idx = payments.length;
+                payments.push({ name, amount, freq });
+
+                const li = document.createElement('li');
+                li.className = 'payment-item';
+                li.dataset.index = idx;
+                li.innerHTML = `
+                    <div class="payment-details">
+                        <div class="payment-name">${name}</div>
+                        <div class="payment-amount">${formatCurrency(amount)}</div>
+                        <div class="payment-frequency">${getFrequencyLabel(freq)}</div>
+                    </div>
+                    <div class="actions"><button class="remove-btn">Remove</button></div>
+                `;
+                paymentsList.appendChild(li);
+
+                // Reset form
+                paymentName.value = '';
+                paymentAmount.value = '';
+                paymentFrequency.value = 'weekly';
+
+                // Remove handler
+                li.querySelector('.remove-btn').addEventListener('click', () => {
+                    const ix = parseInt(li.dataset.index);
+                    payments.splice(ix, 1);
+                    li.remove();
+                    updateIndices();
+                    updateTotal();
+                });
+
+                updateTotal();
+            });
+
+            // ------- Period switch -----------------------------------------------
+            document.querySelectorAll('.period-option').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    document.querySelectorAll('.period-option').forEach(o => o.classList.remove('active'));
+                    opt.classList.add('active');
+                    updateTotal();
+                });
+            });
+
+            // ------- Sample data (optional) --------------------------------------
+            const sample = [
+                { name:'Monthly Rent', amount:1500, freq:'monthly' },
+                { name:'Utilities', amount:225, freq:'monthly' },
+                { name:'Annual Insurance', amount:1200, freq:'yearly' }
+            ];
+            sample.forEach(p => {
+                payments.push(p);
+                const li = document.createElement('li');
+                li.className = 'payment-item';
+                li.dataset.index = payments.length - 1;
+                li.innerHTML = `
+                    <div class="payment-details">
+                        <div class="payment-name">${p.name}</div>
+                        <div class="payment-amount">${formatCurrency(p.amount)}</div>
+                        <div class="payment-frequency">${getFrequencyLabel(p.freq)}</div>
+                    </div>
+                    <div class="actions"><button class="remove-btn">Remove</button></div>
+                `;
+                paymentsList.appendChild(li);
+                li.querySelector('.remove-btn').addEventListener('click', () => {
+                    const ix = parseInt(li.dataset.index);
+                    payments.splice(ix, 1);
+                    li.remove();
+                    updateIndices();
+                    updateTotal();
+                });
+            });
+            updateTotal();
+        });
+    </script>
+</body>
+</html>
